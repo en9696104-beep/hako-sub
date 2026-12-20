@@ -1,10 +1,15 @@
 #!/usr/bin/env python3
 # -*- coding: utf-8 -*-
-"""盒喵节点 -> Clash 订阅（GitHub Actions 版，纯标准库）"""
+"""双上游 -> Clash 订阅（GitHub Actions 版）
+上游 1: 盒喵 Hako（HTTPS 代理，会话接口下发）
+上游 2: FanVPN（HTTPS 代理，RSA+AES 加密配置）
+跑一次就写 hako_clash.yaml，交给 Actions 定时刷新。"""
+import base64
 import json
 import re
 import socket
 import ssl
+import sys
 import urllib.parse
 import urllib.request
 from pathlib import Path
@@ -21,6 +26,42 @@ CITY = {
     "sgp": "SG-Singapore", "ams": "NL-Amsterdam", "fra": "DE-Frankfurt",
     "sjc": "US-SanJose", "snt": "US-SanJose",
 }
+
+# ---- FanVPN ----
+FV_URLS = [
+    "https://gitlab.com/zhifan999/fq/-/raw/main/config.json",
+    "https://d23lye95wfkvbk.cloudfront.net/config.json",
+    "https://www.githubip.xyz/config.json",
+]
+FV_PEM = """-----BEGIN PRIVATE KEY-----
+MIIEvgIBADANBgkqhkiG9w0BAQEFAASCBKgwggSkAgEAAoIBAQCUHMdMJFSzOnuO
+OIRY3UZcWTXfCexZ15UOXjZB8fvgLxyvTN5gTh+Wo6SNb48ojuIw/p3fltMom3ZW
+eyeKD5QB/sL+LgWHs10GrCE73TYwsmhdXUCyZhZX7VK8meqsFBBf7SDTPcJ6lfup
+XsFstxQWV9nq2FQAQLSzUVU46KGjADKV7cEwamQ+C+0ix74EfDYvaZohfUtHEMie
+MB5xYePJnxPS1qqP4Ftsgco5/hZfscsf9lR4+LSDAj+krNRo2j6Kto030Kxrwymi
+7KbfVvlXujYsoh+LlhEXEAxHYUTbllKvcKRWvEiMNkW64+lFMclVIkHs0KjRPrOY
+0nfy0iVJAgMBAAECggEAQdrP5HOM84nv0OshMW/lbn89/Dcpz0KTJGnQXx7seqAH
+9YvMnm5uDikhq79sHED3oog7guRJbBc/lTE6AeFuUjrH0YN98vnVxXc4aakwhJN2
+4vhpIUlR6vN7I5+eH7fmFfjV7QbbV20jkgmvIBsBA/Q40Pox01Dx538k0OJiqBnr
+h+jdL99lURPYkG3/mfT3R2pG+vIP2PYydW0pi87f6AK4pxFZnAF82MuGcCM+Byr0
+ga8/pSV4wmkU+kezK4P6RfbSi4tuUszvaBWcczAgqEN3yltYwN0v/JSk2oHcBSx4
+phJV/RGGGg/IRHt4d0zi3PRfTrx2YI7AEgc1TCVSxwKBgQDMTdr6j64IMtWM45TG
+QMcwtZLDutdCpvkVBGtpzdj3DWP2ZYAWQoO1ko1T2IOKkNWIXO3PEmX2fnTvyERk
+XPQeiLf085TNnfnzKvCG8DrQwHZqdb2Wt1M2FJkYvxd14CALK2l6yHUEAyNveUoD
+VcmtOapYvCndo9d7JpmoiCzelwKBgQC5lwKqyhwLEvbKegMMSZKrL5AsdKbp/r/r
+Vovgw2wBhtmj7Gr8bnkS9nAmI3mETCFolxmbDHPK2Yt6D/+LtIcOdalI6Ox93nHx
+IV2kPQff5czWa78IiiGPeJYrp/ZBZK33egWJWPAsQsZAms0GXAQ9vSomUUBi8rUT
+Lkc03c13HwKBgQCsSqv0yd5WA6ib3ADHADH7HeTbM2H9T5qW4tdCrtnd3mkCja5r
+F0TDhwewQdMMs/+fs97I1hcuvI4Y+KbUjJ9CcMHRzOkcTbFQJFIbOdQf3279cLWl
+uIxv+wbxG5XJTm03fjDB3vLvo0Xq6DpGfb5KW2sQ0f3scBN0Q6Upv003mQKBgFPk
+oG8Fx6F15BtpBiGyzFsXuAtwe9dAsg6246opjJQwGgfQohgT9CUPQ2jqFk8oft2h
+mBCPk3Q53KPDwZesdnSh2XE84VKQkF8Y3xSUBhA+99ZhhExe7IbHUtLPLTEoSr+Y
+6BHLI15OnQGtOErMo5oo/XmutvVDk3jlLYkHTo6vAoGBAKaT2qIDOStdCrwRbvD1
+SF/pcEytM0rQhiJYmBXKeayUsICTxnSdixb42BSRDTL14F6Jzv2GcGRh80Jx1DVL
+6Dmv27MEXx3OnCiHmTCHi3CxqKXhOvJGQCbtLLjluP6pAvQCZ7s3KB6/zS4v/fIv
+zygLJrETnjWa1iAMPLnIB9lB
+-----END PRIVATE KEY-----"""
+
 CTX = ssl.create_default_context()
 CTX.check_hostname = False
 CTX.verify_mode = ssl.CERT_NONE
@@ -37,6 +78,7 @@ def opener():
     )
 
 
+# ---------------- 上游 1: 盒喵 ----------------
 def doh_origins():
     out = []
     for srv in DOH:
@@ -53,7 +95,7 @@ def doh_origins():
     return out
 
 
-def fetch_hosts():
+def hako_hosts():
     origins = []
     for o in doh_origins() + FALLBACK:
         o = o.rstrip("/")
@@ -74,16 +116,67 @@ def fetch_hosts():
                 pac = d["session"]["proxy"]["pac"]["value"]["pacScript"]["data"]
                 hosts = list(dict.fromkeys(re.findall(r"HTTPS\s+([^;\s\"]+)", pac)))
                 if hosts:
-                    log(f"来源 {base} ({method}) -> {len(hosts)} 条")
+                    log(f"盒喵 来源 {base} ({method}) -> {len(hosts)} 条")
                     return hosts
             except Exception as e:
                 errs.append(f"{base} {method}: {e}")
-    raise SystemExit("所有上游都失败: " + " | ".join(errs[-3:]))
+    log("盒喵全部失效: " + " | ".join(errs[-2:]))
+    return []
 
 
-def alive(hp, timeout=8):
-    host, _, port = hp.partition(":")
-    port = int(port or 443)
+def name_of(host):
+    labels = host.split(".")
+    for lab in reversed(labels[:-2] if len(labels) > 2 else labels):
+        if lab in CITY:
+            return CITY[lab]
+    code = labels[-3] if len(labels) >= 3 else labels[0][-6:]
+    return code.upper() if code else host.split(".")[0][-6:]
+
+
+# ---------------- 上游 2: FanVPN ----------------
+def fanvpn_nodes():
+    try:
+        from cryptography.hazmat.primitives import serialization, hashes
+        from cryptography.hazmat.primitives.asymmetric import padding
+        from cryptography.hazmat.primitives.ciphers import Cipher, algorithms, modes
+    except Exception as e:
+        log(f"缺少 cryptography，跳过 FanVPN: {e}")
+        return []
+    priv = serialization.load_pem_private_key(FV_PEM.encode(), password=None)
+    env = None
+    for u in FV_URLS:
+        try:
+            req = urllib.request.Request(u, headers={"User-Agent": "Mozilla/5.0"})
+            env = json.loads(opener().open(req, timeout=15).read().decode("utf-8"))
+            log(f"FanVPN 配置来源 {u.split('/')[2]}")
+            break
+        except Exception as e:
+            log(f"FanVPN 源失败 {u.split('/')[2]}: {e}")
+    if not env:
+        return []
+    try:
+        aes = priv.decrypt(
+            base64.b64decode(env["key"]),
+            padding.OAEP(mgf=padding.MGF1(hashes.SHA1()), algorithm=hashes.SHA1(), label=None),
+        )
+        dec = Cipher(algorithms.AES(aes), modes.CBC(base64.b64decode(env["iv"]))).decryptor()
+        pt = dec.update(base64.b64decode(env["data"])) + dec.finalize()
+        pt = pt[: -pt[-1]]
+        cfg = json.loads(pt.decode())
+    except Exception as e:
+        log(f"FanVPN 解密失败: {e}")
+        return []
+    out = []
+    for n in cfg.get("nodes") or []:
+        s, p = n.get("server"), int(n.get("port") or 443)
+        if s:
+            out.append((n.get("name") or s, s, p))
+    log(f"FanVPN -> {len(out)} 条 (v{cfg.get('version')})")
+    return out
+
+
+# ---------------- 探活 ----------------
+def alive(host, port=443, timeout=8):
     try:
         ip = socket.gethostbyname(host)
         s = socket.create_connection((ip, port), timeout=timeout)
@@ -97,27 +190,12 @@ def alive(hp, timeout=8):
         return False
 
 
-def name_of(host):
-    labels = host.split(".")
-    for lab in reversed(labels[:-2] if len(labels) > 2 else labels):
-        if lab in CITY:
-            return CITY[lab]
-    code = labels[-3] if len(labels) >= 3 else labels[0][-6:]
-    return code.upper() if code else host.split(".")[0][-6:]
-
-
-def build(hosts):
-    proxies, seen = [], {}
-    for hp in hosts:
-        host, _, port = hp.partition(":")
-        base = name_of(host)
-        seen[base] = seen.get(base, 0) + 1
-        nm = base if seen[base] == 1 else f"{base}-{seen[base]}"
-        proxies.append((nm, host, int(port or 443)))
+# ---------------- 生成 ----------------
+def build(proxies):
     names = [p[0] for p in proxies]
     q = lambda xs: "[" + ", ".join(f'"{x}"' for x in xs) + "]"
     L = [
-        "# 由 gen.py 自动生成，请勿手改",
+        "# 自动生成（盒喵 + FanVPN 双上游），请勿手改",
         "mixed-port: 7890",
         "allow-lan: false",
         "mode: rule",
@@ -156,24 +234,38 @@ def build(hosts):
         '  - "GEOIP,CN,DIRECT"',
         '  - "MATCH,节点选择"',
     ]
-    return "\n".join(L) + "\n", names
+    return "\n".join(L) + "\n"
 
 
 def main():
-    out = Path("hako_clash.yaml")
-    good = []
-    hosts = fetch_hosts()
-    for hp in hosts:
-        if alive(hp):
-            good.append(hp)
-            log(f"存活 {hp}")
+    proxies, seen = [], {}
+
+    def add(nm, host, port):
+        seen[nm] = seen.get(nm, 0) + 1
+        nm2 = nm if seen[nm] == 1 else f"{nm} #{seen[nm]}"
+        proxies.append((nm2, host, port))
+
+    for hp in hako_hosts():
+        host, _, port = hp.partition(":")
+        port = int(port or 443)
+        if alive(host, port):
+            add(name_of(host), host, port)
+            log(f"盒喵 存活 {host}:{port}")
         else:
-            log(f"剔除 {hp}")
-    if not good:
+            log(f"盒喵 剔除 {host}:{port}")
+
+    for nm, host, port in fanvpn_nodes():
+        if alive(host, port):
+            add("FV-" + nm, host, port)
+            log(f"FanVPN 存活 {host}:{port}")
+        else:
+            log(f"FanVPN 剔除 {host}:{port}")
+
+    if not proxies:
         raise SystemExit("没有可用节点，保留上次配置")
-    text, names = build(good)
-    out.write_text(text, encoding="utf-8")
-    log(f"写入 {out}，{len(names)} 个节点: {', '.join(names)}")
+    out = Path("hako_clash.yaml")
+    out.write_text(build(proxies), encoding="utf-8")
+    log(f"写入 {out}，{len(proxies)} 个节点: {', '.join(p[0] for p in proxies)}")
 
 
 if __name__ == "__main__":
