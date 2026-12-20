@@ -14,39 +14,44 @@ dns:
 proxies:
   - name: "US-LA"
     type: http
-    server: 6765a8d7-tqgf40-0-62hx.la.hkvlayer.com
+    server: 9042cd0a-tqgf40-0-62i2.la.hkvlayer.com
     port: 443
     tls: true
-  - name: "JP-Tokyo"
+  - name: "FR-Paris"
     type: http
-    server: 1f1f7d23-tqgf40-0-62hx.tko.jp.hkvlayer.com
+    server: e8015450-tqgf40-0-62i2.par.fr.hkvlayer.com
     port: 443
     tls: true
   - name: "US-SanJose"
     type: http
-    server: e5316627-tqgf40-0-62hx.snt.sjc.hkvlayer.com
+    server: e65c6a20-tqgf40-0-62i2.snt.sjc.hkvlayer.com
     port: 443
     tls: true
   - name: "DE-Nuremberg"
     type: http
-    server: 66c50df4-tqgf40-0-62hx.nbg.de.hkvlayer.com
+    server: 53d69204-tqgf40-0-62i2.nbg.de.hkvlayer.com
     port: 443
     tls: true
   - name: "UK-London"
     type: http
-    server: 0813bc6b-tqgf40-0-62hx.ldn.uk.hkvlayer.com
+    server: f35819d9-tqgf40-0-62i2.ldn.uk.hkvlayer.com
+    port: 443
+    tls: true
+  - name: "JP-Tokyo"
+    type: http
+    server: 6b9d03d4-tqgf40-0-62i2.tko.jp.hkvlayer.com
     port: 443
     tls: true
 proxy-groups:
   - name: "节点选择"
     type: select
-    proxies: ["US-LA", "JP-Tokyo", "US-SanJose", "DE-Nuremberg", "UK-London"]
+    proxies: ["US-LA", "FR-Paris", "US-SanJose", "DE-Nuremberg", "UK-London", "JP-Tokyo"]
   - name: "自动测速"
     type: url-test
     url: "http://cp.cloudflare.com/generate_204"
     interval: 300
     tolerance: 50
-    proxies: ["US-LA", "JP-Tokyo", "US-SanJose", "DE-Nuremberg", "UK-London"]
+    proxies: ["US-LA", "FR-Paris", "US-SanJose", "DE-Nuremberg", "UK-London", "JP-Tokyo"]
 rules:
   - "DOMAIN-SUFFIX,lan,DIRECT"
   - "GEOIP,CN,DIRECT"
