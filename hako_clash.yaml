@@ -1,4 +1,4 @@
-# 由 gen.py 自动生成，请勿手改
+# 自动生成（盒喵 + FanVPN 双上游），请勿手改
 mixed-port: 7890
 allow-lan: false
 mode: rule
@@ -14,44 +14,74 @@ dns:
 proxies:
   - name: "US-LA"
     type: http
-    server: 9042cd0a-tqgf40-0-62i2.la.hkvlayer.com
+    server: 46c993ff-tqgf40-0-64e7.la.hkvlayer.com
     port: 443
     tls: true
   - name: "FR-Paris"
     type: http
-    server: e8015450-tqgf40-0-62i2.par.fr.hkvlayer.com
-    port: 443
-    tls: true
-  - name: "US-SanJose"
-    type: http
-    server: e65c6a20-tqgf40-0-62i2.snt.sjc.hkvlayer.com
-    port: 443
-    tls: true
-  - name: "DE-Nuremberg"
-    type: http
-    server: 53d69204-tqgf40-0-62i2.nbg.de.hkvlayer.com
+    server: 86fa4447-tqgf40-0-64e7.par.fr.hkvlayer.com
     port: 443
     tls: true
   - name: "UK-London"
     type: http
-    server: f35819d9-tqgf40-0-62i2.ldn.uk.hkvlayer.com
+    server: f38273d1-tqgf40-0-64e7.ldn.uk.hkvlayer.com
+    port: 443
+    tls: true
+  - name: "US-SanJose"
+    type: http
+    server: 267cfb85-tqgf40-0-64e7.snt.sjc.hkvlayer.com
+    port: 443
+    tls: true
+  - name: "DE-Nuremberg"
+    type: http
+    server: cfe57ef5-tqgf40-0-64e7.nbg.de.hkvlayer.com
     port: 443
     tls: true
   - name: "JP-Tokyo"
     type: http
-    server: 6b9d03d4-tqgf40-0-62i2.tko.jp.hkvlayer.com
+    server: 7957f94b-tqgf40-0-64e7.tko.jp.hkvlayer.com
+    port: 443
+    tls: true
+  - name: "FV-美国·01"
+    type: http
+    server: fan.365747.xyz
+    port: 443
+    tls: true
+  - name: "FV-美国·洛杉矶(三网优化)"
+    type: http
+    server: fan.596189.xyz
+    port: 443
+    tls: true
+  - name: "FV-美国·圣何塞(三网优化)"
+    type: http
+    server: fan.226278.xyz
+    port: 443
+    tls: true
+  - name: "FV-日本(联通优化)"
+    type: http
+    server: fan.571589.xyz
+    port: 443
+    tls: true
+  - name: "FV-香港(移动优化)"
+    type: http
+    server: fan.240104.xyz
+    port: 443
+    tls: true
+  - name: "FV-美国(解锁)"
+    type: http
+    server: us.132031.xyz
     port: 443
     tls: true
 proxy-groups:
   - name: "节点选择"
     type: select
-    proxies: ["US-LA", "FR-Paris", "US-SanJose", "DE-Nuremberg", "UK-London", "JP-Tokyo"]
+    proxies: ["US-LA", "FR-Paris", "UK-London", "US-SanJose", "DE-Nuremberg", "JP-Tokyo", "FV-美国·01", "FV-美国·洛杉矶(三网优化)", "FV-美国·圣何塞(三网优化)", "FV-日本(联通优化)", "FV-香港(移动优化)", "FV-美国(解锁)"]
   - name: "自动测速"
     type: url-test
     url: "http://cp.cloudflare.com/generate_204"
     interval: 300
     tolerance: 50
-    proxies: ["US-LA", "FR-Paris", "US-SanJose", "DE-Nuremberg", "UK-London", "JP-Tokyo"]
+    proxies: ["US-LA", "FR-Paris", "UK-London", "US-SanJose", "DE-Nuremberg", "JP-Tokyo", "FV-美国·01", "FV-美国·洛杉矶(三网优化)", "FV-美国·圣何塞(三网优化)", "FV-日本(联通优化)", "FV-香港(移动优化)", "FV-美国(解锁)"]
 rules:
   - "DOMAIN-SUFFIX,lan,DIRECT"
   - "GEOIP,CN,DIRECT"
