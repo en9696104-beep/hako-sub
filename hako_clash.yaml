@@ -1,0 +1,53 @@
+# 由 gen.py 自动生成，请勿手改
+mixed-port: 7890
+allow-lan: false
+mode: rule
+log-level: warning
+dns:
+  enable: true
+  nameserver:
+    - "223.5.5.5"
+    - "119.29.29.29"
+  proxy-server-nameserver:
+    - "223.5.5.5"
+    - "119.29.29.29"
+proxies:
+  - name: "US-LA"
+    type: http
+    server: 6765a8d7-tqgf40-0-62hx.la.hkvlayer.com
+    port: 443
+    tls: true
+  - name: "JP-Tokyo"
+    type: http
+    server: 1f1f7d23-tqgf40-0-62hx.tko.jp.hkvlayer.com
+    port: 443
+    tls: true
+  - name: "US-SanJose"
+    type: http
+    server: e5316627-tqgf40-0-62hx.snt.sjc.hkvlayer.com
+    port: 443
+    tls: true
+  - name: "DE-Nuremberg"
+    type: http
+    server: 66c50df4-tqgf40-0-62hx.nbg.de.hkvlayer.com
+    port: 443
+    tls: true
+  - name: "UK-London"
+    type: http
+    server: 0813bc6b-tqgf40-0-62hx.ldn.uk.hkvlayer.com
+    port: 443
+    tls: true
+proxy-groups:
+  - name: "节点选择"
+    type: select
+    proxies: ["US-LA", "JP-Tokyo", "US-SanJose", "DE-Nuremberg", "UK-London"]
+  - name: "自动测速"
+    type: url-test
+    url: "http://cp.cloudflare.com/generate_204"
+    interval: 300
+    tolerance: 50
+    proxies: ["US-LA", "JP-Tokyo", "US-SanJose", "DE-Nuremberg", "UK-London"]
+rules:
+  - "DOMAIN-SUFFIX,lan,DIRECT"
+  - "GEOIP,CN,DIRECT"
+  - "MATCH,节点选择"
