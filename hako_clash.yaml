@@ -14,32 +14,32 @@ dns:
 proxies:
   - name: "US-LA"
     type: http
-    server: e2d2c2ae-tqi9s0-0-6658.la.hkvlayer.com
+    server: 8fa9d889-tqi9s0-0-6744.la.hkvlayer.com
     port: 443
     tls: true
   - name: "FR-Paris"
     type: http
-    server: 63a53606-tqi9s0-0-6658.par.fr.hkvlayer.com
+    server: ddf63726-tqi9s0-0-6744.par.fr.hkvlayer.com
     port: 443
     tls: true
   - name: "DE-Nuremberg"
     type: http
-    server: b14dccf2-tqi9s0-0-6658.nbg.de.hkvlayer.com
+    server: cdb5e1d0-tqi9s0-0-6744.nbg.de.hkvlayer.com
     port: 443
     tls: true
   - name: "US-SanJose"
     type: http
-    server: 33352d11-tqi9s0-0-6658.snt.sjc.hkvlayer.com
+    server: c09be405-tqi9s0-0-6744.snt.sjc.hkvlayer.com
     port: 443
     tls: true
   - name: "UK-London"
     type: http
-    server: b5450907-tqi9s0-0-6658.ldn.uk.hkvlayer.com
+    server: 1e0d6219-tqi9s0-0-6744.ldn.uk.hkvlayer.com
     port: 443
     tls: true
   - name: "JP-Tokyo"
     type: http
-    server: bb1269bc-tqi9s0-0-6658.tko.jp.hkvlayer.com
+    server: 968a5653-tqi9s0-0-6744.tko.jp.hkvlayer.com
     port: 443
     tls: true
   - name: "FV-美国·01"
