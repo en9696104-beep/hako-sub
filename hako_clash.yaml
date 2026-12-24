@@ -14,32 +14,32 @@ dns:
 proxies:
   - name: "US-LA"
     type: http
-    server: 37ebaac2-tqlz40-0-6b7s.la.hkvlayer.com
+    server: 5d9bbe8f-tqnts0-0-6bfh.la.hkvlayer.com
     port: 443
     tls: true
   - name: "FR-Paris"
     type: http
-    server: d7eef189-tqlz40-0-6b7s.par.fr.hkvlayer.com
-    port: 443
-    tls: true
-  - name: "UK-London"
-    type: http
-    server: 29a7fc90-tqlz40-0-6b7s.ldn.uk.hkvlayer.com
-    port: 443
-    tls: true
-  - name: "US-SanJose"
-    type: http
-    server: e0f9855f-tqlz40-0-6b7s.snt.sjc.hkvlayer.com
+    server: cabb2426-tqnts0-0-6bfh.par.fr.hkvlayer.com
     port: 443
     tls: true
   - name: "DE-Nuremberg"
     type: http
-    server: 1befed99-tqlz40-0-6b7s.nbg.de.hkvlayer.com
+    server: c2053915-tqnts0-0-6bfh.nbg.de.hkvlayer.com
+    port: 443
+    tls: true
+  - name: "US-SanJose"
+    type: http
+    server: 2379ce46-tqnts0-0-6bfh.snt.sjc.hkvlayer.com
+    port: 443
+    tls: true
+  - name: "UK-London"
+    type: http
+    server: 5a5bde3d-tqnts0-0-6bfh.ldn.uk.hkvlayer.com
     port: 443
     tls: true
   - name: "JP-Tokyo"
     type: http
-    server: 894f36a7-tqlz40-0-6b7s.tko.jp.hkvlayer.com
+    server: 00207847-tqnts0-0-6bfh.tko.jp.hkvlayer.com
     port: 443
     tls: true
   - name: "FV-美国·01"
@@ -75,13 +75,13 @@ proxies:
 proxy-groups:
   - name: "节点选择"
     type: select
-    proxies: ["US-LA", "FR-Paris", "UK-London", "US-SanJose", "DE-Nuremberg", "JP-Tokyo", "FV-美国·01", "FV-美国·洛杉矶(三网优化)", "FV-美国·圣何塞(三网优化)", "FV-日本(联通优化)", "FV-香港(移动优化)", "FV-美国(解锁)"]
+    proxies: ["US-LA", "FR-Paris", "DE-Nuremberg", "US-SanJose", "UK-London", "JP-Tokyo", "FV-美国·01", "FV-美国·洛杉矶(三网优化)", "FV-美国·圣何塞(三网优化)", "FV-日本(联通优化)", "FV-香港(移动优化)", "FV-美国(解锁)"]
   - name: "自动测速"
     type: url-test
     url: "http://cp.cloudflare.com/generate_204"
     interval: 300
     tolerance: 50
-    proxies: ["US-LA", "FR-Paris", "UK-London", "US-SanJose", "DE-Nuremberg", "JP-Tokyo", "FV-美国·01", "FV-美国·洛杉矶(三网优化)", "FV-美国·圣何塞(三网优化)", "FV-日本(联通优化)", "FV-香港(移动优化)", "FV-美国(解锁)"]
+    proxies: ["US-LA", "FR-Paris", "DE-Nuremberg", "US-SanJose", "UK-London", "JP-Tokyo", "FV-美国·01", "FV-美国·洛杉矶(三网优化)", "FV-美国·圣何塞(三网优化)", "FV-日本(联通优化)", "FV-香港(移动优化)", "FV-美国(解锁)"]
 rules:
   - "DOMAIN-SUFFIX,lan,DIRECT"
   - "GEOIP,CN,DIRECT"
