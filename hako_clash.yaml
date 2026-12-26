@@ -14,32 +14,32 @@ dns:
 proxies:
   - name: "US-LA"
     type: http
-    server: f12b6264-tqpog0-0-6flu.la.hkvlayer.com
+    server: aafbedeb-tqrj40-0-6g0r.la.hkvlayer.com
     port: 443
     tls: true
   - name: "FR-Paris"
     type: http
-    server: 162ab7cf-tqpog0-0-6flu.par.fr.hkvlayer.com
-    port: 443
-    tls: true
-  - name: "DE-Nuremberg"
-    type: http
-    server: 4260f80d-tqpog0-0-6flu.nbg.de.hkvlayer.com
+    server: ed1edcb4-tqrj40-0-6g0r.par.fr.hkvlayer.com
     port: 443
     tls: true
   - name: "US-SanJose"
     type: http
-    server: 889ad75c-tqpog0-0-6flu.snt.sjc.hkvlayer.com
+    server: c2dfb196-tqrj40-0-6g0r.snt.sjc.hkvlayer.com
+    port: 443
+    tls: true
+  - name: "DE-Nuremberg"
+    type: http
+    server: 105d70c2-tqrj40-0-6g0r.nbg.de.hkvlayer.com
     port: 443
     tls: true
   - name: "UK-London"
     type: http
-    server: 632d5271-tqpog0-0-6flu.ldn.uk.hkvlayer.com
+    server: af8db349-tqrj40-0-6g0r.ldn.uk.hkvlayer.com
     port: 443
     tls: true
   - name: "JP-Tokyo"
     type: http
-    server: e6354058-tqpog0-0-6flu.tko.jp.hkvlayer.com
+    server: 0ae4871d-tqrj40-0-6g0r.tko.jp.hkvlayer.com
     port: 443
     tls: true
   - name: "FV-美国·01"
@@ -70,13 +70,13 @@ proxies:
 proxy-groups:
   - name: "节点选择"
     type: select
-    proxies: ["US-LA", "FR-Paris", "DE-Nuremberg", "US-SanJose", "UK-London", "JP-Tokyo", "FV-美国·01", "FV-美国·洛杉矶(三网优化)", "FV-美国·圣何塞(三网优化)", "FV-日本(联通优化)", "FV-美国(解锁)"]
+    proxies: ["US-LA", "FR-Paris", "US-SanJose", "DE-Nuremberg", "UK-London", "JP-Tokyo", "FV-美国·01", "FV-美国·洛杉矶(三网优化)", "FV-美国·圣何塞(三网优化)", "FV-日本(联通优化)", "FV-美国(解锁)"]
   - name: "自动测速"
     type: url-test
     url: "http://cp.cloudflare.com/generate_204"
     interval: 300
     tolerance: 50
-    proxies: ["US-LA", "FR-Paris", "DE-Nuremberg", "US-SanJose", "UK-London", "JP-Tokyo", "FV-美国·01", "FV-美国·洛杉矶(三网优化)", "FV-美国·圣何塞(三网优化)", "FV-日本(联通优化)", "FV-美国(解锁)"]
+    proxies: ["US-LA", "FR-Paris", "US-SanJose", "DE-Nuremberg", "UK-London", "JP-Tokyo", "FV-美国·01", "FV-美国·洛杉矶(三网优化)", "FV-美国·圣何塞(三网优化)", "FV-日本(联通优化)", "FV-美国(解锁)"]
 rules:
   - "DOMAIN-SUFFIX,lan,DIRECT"
   - "GEOIP,CN,DIRECT"
